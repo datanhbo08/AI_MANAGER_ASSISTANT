@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Manager Assistant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chat-section, .features-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #chat-history {
+            flex: 1;
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+        
+        .user-message {
+            text-align: right;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border-radius: 15px;
+            margin: 5px 0;
+            max-width: 80%;
+            margin-left: auto;
+        }
+        
+        .bot-message {
+            text-align: left;
+            padding: 10px 15px;
+            background: #28a745;
+            color: white;
+            border-radius: 15px;
+            margin: 5px 0;
+            max-width: 80%;
+        }
+        
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #ff5252;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        #chart-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center; color: white; margin-bottom: 10px;">🤖 AI Manager Assistant</h1>
+    <p style="text-align: center; color: white; margin-bottom: 30px;">Complete Coursework Solution</p>
+    
+    <div class="container">
+        <!-- Left Column: Chat Interface -->
+        <div class="chat-section">
+            <div id="chat-history">
+                <div class="bot-message">
+                    🤖 Hello! I'm your AI Manager Assistant. I can help with:<br>
+                    • Data Analysis 📊<br>
+                    • Machine Learning 🤖<br>
+                    • Visualizations 📈<br>
+                    • Predictions 🔮<br>
+                    Try the quick commands or type your message!
+                </div>
+            </div>
+            
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="user-input" placeholder="Type your command or question..." autocomplete="off">
+                <button type="submit">Send</button>
+            </form>
+            
+            <div class="loader" id="loader">
+                <div>🔄 Processing...</div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Features & Results -->
+        <div class="features-section">
+            <h3>🚀 Quick Commands</h3>
+            <div class="features-grid">
+                <div class="feature-card" onclick="quickCommand('load data')">
+                    <div class="feature-icon">📊</div>
+                    <div>Load Data</div>
+                </div>
+                <div class="feature-card" onclick="quickCommand('analyze data')">
+                    <div class="feature-icon">📈</div>
+                    <div>Analyze Data</div>
+                </div>
+                <div class="feature-card" onclick="quickCommand('show charts')">
+                    <div class="feature-icon">🖼️</div>
+                    <div>Show Charts</div>
+                </div>
+                <div class="feature-card" onclick="quickCommand('train model')">
+                    <div class="feature-icon">🤖</div>
+                    <div>Train Model</div>
+                </div>
+                <div class="feature-card" onclick="quickCommand('predict 45 17 210 4200')">
+                    <div class="feature-icon">🔮</div>
+                    <div>Predict Example</div>
+                </div>
+                <div class="feature-card" onclick="quickCommand('help')">
+                    <div class="feature-icon">❓</div>
+                    <div>Get Help</div>
+                </div>
+            </div>
+            
+            <div class="chart-container" id="chart-container" style="display: none;">
+                <h4>📊 Data Visualization</h4>
+                <img id="chart-image" src="" alt="Data Chart">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatHistory = document.getElementById('chat-history');
+        const userInput = document.getElementById('user-input');
+        const form = document.getElementById('chat-form');
+        const loader = document.getElementById('loader');
+        const chartContainer = document.getElementById('chart-container');
+        const chartImage = document.getElementById('chart-image');
+
+        // Quick command buttons
+        function quickCommand(command) {
+            userInput.value = command;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            userInput.value = '';
+            loader.style.display = 'block';
+
+            // Add user message to chat
+            chatHistory.innerHTML += `<div class="user-message">${message}</div>`;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ userInput: message }),
+                });
+
+                const data = await response.json();
+                
+                // Check if response is a chart image
+                if (data.response && data.response.startsWith('data:image')) {
+                    chartImage.src = data.response;
+                    chartContainer.style.display = 'block';
+                    chatHistory.innerHTML += `<div class="bot-message">✅ Chart generated successfully! Check the visualization panel.</div>`;
+                } else {
+                    chatHistory.innerHTML += `<div class="bot-message">${data.response}</div>`;
+                    chartContainer.style.display = 'none';
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                chatHistory.innerHTML += `<div class="bot-message">❌ Error connecting to server. Please try again.</div>`;
+            } finally {
+                loader.style.display = 'none';
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            sendMessage();
+        });
+
+        // Allow Enter key to send message
+        userInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
